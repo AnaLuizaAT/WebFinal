@@ -1,0 +1,38 @@
+import { createRequire } from 'node:module';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+const server = spawn(process.execPath, ['server.js'], { env: { ...process.env, PORT: '3001' }, stdio: ['ignore', 'pipe', 'inherit'], windowsHide: true });
+await once(server.stdout, 'data');
+const require = createRequire(import.meta.url);
+const { chromium } = require('C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1209-1414-0_26.1209.1414.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/playwright');
+const browser = await chromium.launch({ headless: true, channel: 'msedge' });
+try {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 1100 } });
+  await page.goto('http://127.0.0.1:3001');
+  await page.waitForFunction(() => !document.getElementById('reload').disabled);
+  console.log(await page.locator('#status').innerText());
+  if (await page.locator('.post-card').count() !== 9) throw new Error('Carga inicial falhou');
+  await page.screenshot({ path: 'preview-desktop.png', fullPage: true });
+  await page.selectOption('#author', '1');
+  await page.getByRole('button', { name: 'Buscar', exact: true }).click();
+  if (await page.locator('#post-count').innerText() !== '10') throw new Error('Filtro falhou');
+  await page.fill('#search', 'zzzzinexistente');
+  await page.getByRole('button', { name: 'Buscar', exact: true }).click();
+  if (!await page.locator('#empty').isVisible()) throw new Error('Estado vazio falhou');
+  await page.getByRole('button', { name: 'Limpar', exact: true }).click();
+  if (await page.locator('#post-count').innerText() !== '100') throw new Error('Limpeza falhou');
+  await page.getByRole('button', { name: 'Próxima' }).click();
+  if (!((await page.locator('#page-label').innerText()).includes('2 de'))) throw new Error('Paginação falhou');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: 'preview-mobile.png', fullPage: true });
+  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error('Overflow no celular');
+  await page.route('https://jsonplaceholder.typicode.com/**', (route) => route.abort());
+  await page.getByRole('button', { name: 'Atualizar dados' }).click();
+  await page.waitForFunction(() => !document.getElementById('reload').disabled);
+  if (!(await page.locator('#status').innerText()).includes('Não foi possível')) throw new Error('Estado de erro falhou');
+  await page.unroute('https://jsonplaceholder.typicode.com/**');
+  await page.getByRole('button', { name: 'Atualizar dados' }).click();
+  await page.waitForFunction(() => !document.getElementById('reload').disabled);
+  if (!(await page.locator('#status').innerText()).includes('Exibindo')) throw new Error('Recuperação falhou');
+  console.log('OK: API real, filtro, vazio, limpeza, paginação, celular, erro e recuperação.');
+} finally { await browser.close(); server.kill(); }

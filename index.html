@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore publicações e autores do JSONPlaceholder.">
+  <title>Nexo — Explorador de publicações</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="src/main.js"></script>
+</head>
+
+<body>
+  <header class="topbar"><a class="brand" href="./"><span class="brand-icon">n.</span> nexo<span
+        class="brand-divider">/</span><span class="brand-description">explorador de dados</span></a><a class="source"
+      href="https://jsonplaceholder.typicode.com/" target="_blank" rel="noreferrer">JSONPlaceholder ↗</a></header>
+  <main>
+    <section class="intro">
+      <p class="eyebrow">DADOS ABERTOS. NOVAS CONEXÕES.</p>
+      <h1>Histórias que se conectam<span>.</span></h1>
+      <p>Explore publicações, descubra autores e encontre o que procura.<br>Uma nova perspectiva sobre os dados do
+        JSONPlaceholder.</p>
+      <div class="intro-line"><span>EXPLORAR / PUBLICAÇÕES</span><span>01 — VISÃO GERAL</span></div>
+    </section>
+    <section class="stats" aria-label="Resumo dos resultados">
+      <div><span>Publicações encontradas</span><strong id="post-count">—</strong></div>
+      <div><span>Autores nos resultados</span><strong id="author-count">—</strong></div>
+      <div><span>Palavras nos resultados</span><strong id="word-count">—</strong></div>
+    </section>
+    <section aria-labelledby="collection-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">A COLEÇÃO</p>
+          <h2 id="collection-title">Publicações</h2>
+        </div><button id="reload" class="secondary" type="button">↻ Atualizar dados</button>
+      </div>
+      <form id="filters" class="filters" role="search">
+        <div class="search-field"><label for="search">Buscar por título ou conteúdo</label><input id="search"
+            name="search" type="search" maxlength="120" placeholder="O que você está procurando?"></div>
+        <div><label for="author">Autor</label><select id="author" name="author">
+            <option value="">Todos os autores</option>
+          </select></div>
+        <div><label for="sort">Ordenar por</label><select id="sort" name="sort">
+            <option value="id">Número da publicação</option>
+            <option value="title">Título: A–Z</option>
+          </select></div>
+        <button class="primary" type="submit">Buscar <span aria-hidden="true">↗</span></button>
+        <button class="clear" type="reset">Limpar</button>
+      </form>
+      <div class="results-line">
+        <p id="status" role="status" aria-live="polite">Carregando publicações…</p><span class="live-label"><i></i> API
+          PÚBLICA</span>
+      </div>
+      <div id="posts" class="post-grid" aria-busy="true"></div>
+      <div id="empty" class="empty" hidden>
+        <h3>Nenhuma publicação encontrada</h3>
+        <p>Tente outra palavra ou escolha um autor diferente.</p>
+      </div>
+      <nav id="pagination" class="pagination" aria-label="Paginação" hidden><button id="previous" class="secondary"
+          type="button">← Anterior</button><span id="page-label"></span><button id="next" class="secondary"
+          type="button">Próxima →</button></nav>
+    </section>
+  </main>
+  <footer><span class="brand">nexo.</span>
+    <p>Projeto de Web Dinâmica · HTML, CSS e JavaScript</p><span>Feito para explorar.</span>
+  </footer>
+  <noscript>Ative o JavaScript para consultar as publicações.</noscript>
+</body>
+
+</html>
